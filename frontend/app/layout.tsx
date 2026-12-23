@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 import { AdmissionsProvider } from "@/lib/admissions";
+import AdvertisementPopup from "@/components/AdvertisementPopup";
 
 export const metadata: Metadata = {
   title: { default: "Shamim Akhtar College of Nursing & Midwifery", template: "%s | SACNM" },
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <PageTransition>{children}</PageTransition>
           </main>
           <Footer />
+          <AdvertisementPopup />
         </AdmissionsProvider>
       </body>
     </html>
