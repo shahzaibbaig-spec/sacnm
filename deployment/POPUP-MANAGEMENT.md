@@ -35,6 +35,8 @@ Created:
 13. `frontend/tests/popup-demo.mjs` — reproducible local Chromium demo capture using the existing campus photo.
 14. `deployment/popup-demo-desktop.png` — desktop demo screenshot.
 15. `deployment/popup-demo-mobile.png` — mobile demo screenshot.
+16. `deployment/SACNM-popup-update.zip` — production static frontend built for `https://sacnm.com/api`; no server-side Node.js required.
+17. `deployment/SACNM-popup-update.zip.sha256` — archive integrity checksum, checked from the repository root.
 
 Modified:
 
@@ -43,7 +45,26 @@ Modified:
 - `frontend/app/layout.tsx`: mount the visitor component.
 - `frontend/app/globals.css`: scoped modal/admin styles and reduced-motion rules.
 
-Generated build files are in `frontend/out/` and `frontend/.next/`; they are not source files. The pre-existing deployment ZIP was not replaced. Never upload that older ZIP expecting this feature.
+Generated build files are in `frontend/out/` and `frontend/.next/`; they are not source files. The new `deployment/SACNM-popup-update.zip` packages only the static export. The older `SACNM-frontend-upload-single-domain.zip` was not replaced and does not include this feature.
+
+## Hosting without Node.js/npm
+
+Use the prebuilt production archive from the repository. Back up your site files and database first. From the existing SSH account, run these commands; `&&` stops the sequence if a step fails:
+
+```sh
+cd ~/public_html/sacnm &&
+git pull --ff-only origin main &&
+sha256sum -c deployment/SACNM-popup-update.zip.sha256 &&
+cd backend &&
+php artisan migrate --path=database/migrations/2026_12_23_000001_create_popup_tables.php --force &&
+php artisan route:clear &&
+cd .. &&
+unzip -o deployment/SACNM-popup-update.zip -d . &&
+curl --fail --show-error https://sacnm.com/api/health &&
+curl --fail --show-error 'https://sacnm.com/api/popups?path=/'
+```
+
+The archive contains static site files only, including `admin/popups/index.html`. It contains no backend source, `.env`, database or `.htaccess`, so extracting it preserves those files. No Node.js/npm installation or build on the host is required. PHP GD/WebP and the other backend requirements below still apply. The sample remains unpublished and disabled after migration.
 
 ## Deployment on the existing hosting
 

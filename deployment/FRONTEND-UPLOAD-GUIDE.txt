@@ -1,7 +1,7 @@
 SACNM FRONTEND UPLOAD
 =====================
 
-Upload file: SACNM-frontend-upload-single-domain.zip
+Upload file: SACNM-popup-update.zip
 Target website: https://sacnm.com
 Confirmed document root: ~/public_html/sacnm
 API configured in this build: https://sacnm.com/api
@@ -10,7 +10,7 @@ CONTROL PANEL METHOD
 --------------------
 1. Open the File Manager for the main sacnm.com website.
 2. Go to its document root: public_html/sacnm.
-3. Upload SACNM-frontend-upload-single-domain.zip.
+3. Upload SACNM-popup-update.zip.
 4. Extract it directly inside the document root.
 5. Confirm index.html and the _next folder are directly in the document root.
 6. Do not delete the existing public_html/sacnm repository folder because
@@ -21,11 +21,19 @@ SSH METHOD
 From the repository root after pulling the latest main branch:
 
   cd ~/public_html/sacnm
-  git pull origin main
+  git pull --ff-only origin main
+
+Verify the prebuilt package and apply the popup database migration:
+
+  sha256sum -c deployment/SACNM-popup-update.zip.sha256
+  cd backend
+  php artisan migrate --path=database/migrations/2026_12_23_000001_create_popup_tables.php --force
+  php artisan route:clear
+  cd ..
 
 Extract the archive into the confirmed main domain document root:
 
-  unzip -o deployment/SACNM-frontend-upload-single-domain.zip -d ~/public_html/sacnm
+  unzip -o deployment/SACNM-popup-update.zip -d ~/public_html/sacnm
 
 Install the protective Apache rules because the Git repository and website
 share the same document root:
@@ -40,3 +48,8 @@ Then visit:
   https://sacnm.com/api/health
 
 Never extract the archive into the backend/public directory.
+
+The package includes Popup Management and requires no Node.js/npm on the host.
+Back up files and the database first. See POPUP-MANAGEMENT.md for prerequisites,
+safe rollback, and a command sequence that stops on errors. Preserve existing
+working Apache rules; the protective rules above are for initial setup only.
